@@ -1,0 +1,165 @@
+/* Pulse Page Styles */
+
+.pulse-pg {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+.pulse-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pulse-hdr-tag {
+  font-size: 10px;
+  color: var(--or);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pulse-hdr-left h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 6px;
+}
+.pulse-hdr-left p { font-size: 14px; color: var(--tx2); }
+
+.pulse-cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.p-cat-btn {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--b2);
+  color: var(--tx2);
+  background: none;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.p-cat-btn.active { background: var(--or); color: #fff; border-color: var(--or); }
+
+/* ── FEED COLUMNS ── */
+.pulse-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pf-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--b1);
+  border-radius: 14px;
+  padding: 18px 20px;
+  transition: all 0.22s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.pf-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--accent-c, var(--or));
+  transition: width 0.2s;
+}
+.pf-card:hover { border-color: var(--b2); transform: translateY(-2px); }
+.pf-card:hover::before { width: 5px; }
+
+.pf-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pf-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.pf-cat-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
+.pf-time { font-size: 11px; color: var(--tx3); margin-left: auto; white-space: nowrap; }
+.pf-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.35; margin-bottom: 5px; }
+.pf-sub { font-size: 13px; color: var(--tx2); line-height: 1.6; margin-bottom: 10px; }
+.pf-actions { display: flex; align-items: center; gap: 10px; }
+.pf-cta { font-size: 12px; color: var(--or); font-weight: 700; cursor: pointer; transition: opacity 0.15s; background: none; border: none; }
+.pf-cta:hover { opacity: 0.75; }
+.pf-sep { width: 1px; height: 12px; background: var(--b2); }
+.pf-save { font-size: 12px; color: var(--tx3); cursor: pointer; transition: color 0.15s; background: none; border: none; }
+.pf-save:hover { color: var(--tx2); }
+
+/* Featured card (full width) */
+.pf-card.pf-featured {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.pf-feat-icon {
+  font-size: 40px;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pf-feat-body { flex: 1; min-width: 0; }
+.pf-featured .pf-title { font-size: 18px; letter-spacing: -0.3px; }
+
+/* Live badge */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--gn-d);
+  border: 1px solid var(--gn-b);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 10px;
+  color: var(--gn);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.ldot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gn);
+  animation: blink 1.2s infinite;
+}
+
+/* Poll */
+.poll-options { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.poll-opt {
+  background: var(--b1);
+  border: 1px solid var(--b2);
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 13px;
+  color: var(--tx2);
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.poll-opt:hover { border-color: var(--or-b); color: var(--or); }
+.poll-opt.voted { border-color: var(--or-b); color: var(--or); background: var(--or-d); }
+.poll-bar { position: absolute; top: 0; left: 0; height: 100%; background: var(--or-d); z-index: 0; transition: width 0.5s; }
+.poll-opt span { position: relative; z-index: 1; }
+
+@media (max-width: 768px) {
+  .pulse-pg { padding: 18px 14px 60px; }
+  .pulse-cols { grid-template-columns: 1fr; }
+  .pf-card.pf-featured { flex-direction: column; }
+}

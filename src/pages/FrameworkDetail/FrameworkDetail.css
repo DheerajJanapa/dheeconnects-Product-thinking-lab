@@ -1,0 +1,55 @@
+/* Framework Detail Page Styles */
+
+.fwd-page {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+.fwd-hero {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--b1);
+  border-radius: 18px;
+  padding: 32px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.fwd-hero-icon { font-size: 52px; margin-bottom: 14px; }
+.fwd-hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+.fwd-hero-desc { font-size: 15px; color: var(--tx2); line-height: 1.75; max-width: 560px; margin: 0 auto; }
+
+.fwd-sec {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--b1);
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 14px;
+}
+.fwd-sec-t {
+  font-size: 10px;
+  color: var(--or);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.fwd-sec p { font-size: 15px; color: var(--tx2); line-height: 1.85; }
+.fwd-sec ul { margin-left: 18px; }
+.fwd-sec li { font-size: 15px; color: var(--tx2); line-height: 1.85; margin-bottom: 5px; }
+
+.fwd-ptl-chip {
+  cursor: pointer;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .fwd-page { padding: 18px 14px 60px; }
+}

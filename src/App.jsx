@@ -7,11 +7,15 @@ import Pulse from './pages/Pulse/Pulse'
 import Experiences from './pages/Experiences/Experiences'
 import Frameworks from './pages/Frameworks/Frameworks'
 import FrameworkDetail from './pages/FrameworkDetail/FrameworkDetail'
-import { PTLS } from './data/ptls'
-import { FRAMEWORKS } from './data/frameworks'
+import PTLStudio from './pages/PTLStudio/PTLStudio'
+import { PTLS as STATIC_PTLS } from './data/ptls'
+import { FRAMEWORKS as STATIC_FRAMEWORKS } from './data/frameworks'
+import { ContentAPI } from './services/api'
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home')
+  const [activePage, setActivePage] = useState(() => {
+    return window.location.pathname === '/ptl-studio' ? 'ptl-studio' : 'home'
+  })
   const [theme, setTheme] = useState('dark')
   const [searchQ, setSearchQ] = useState('')
   const [selectedPTL, setSelectedPTL] = useState(null)
@@ -19,7 +23,36 @@ export default function App() {
   const [prevDetailPage, setPrevDetailPage] = useState('library')
   const [prevFWPage, setPrevFWPage] = useState('frameworks')
   const [pbarWidth, setPbarWidth] = useState(0)
+  const [PTLS, setPTLS] = useState(STATIC_PTLS)
+  const [FRAMEWORKS, setFRAMEWORKS] = useState(STATIC_FRAMEWORKS)
+  const [liveExperiences, setLiveExperiences] = useState([])
+  const [livePulse, setLivePulse] = useState([])
+  
   const prevPageRef = useRef('home')
+
+  // Load live data from Supabase on mount
+  useEffect(() => {
+    async function loadData() {
+      const livePtls = await ContentAPI.getPTLs()
+      const liveFWs = await ContentAPI.getFrameworks()
+      const liveExps = await ContentAPI.getExperiences()
+      const livePuls = await ContentAPI.getPulseUpdates()
+      // Map Taxonomy objects to simple strings to preserve existing UI compatibility
+      const mappedPtls = livePtls.map(p => ({
+        ...p,
+        lL: p.lens?.name || 'Strategy',
+        dL: p.domain?.name || 'General',
+        type: p.type?.name || 'Product Breakdown',
+        // Map DB section string/json or fallback to static if empty
+        sections: p.content?.length ? p.content : (STATIC_PTLS[0].sections)
+      }))
+      if (mappedPtls.length > 0) setPTLS(mappedPtls)
+      if (liveFWs.length > 0) setFRAMEWORKS(liveFWs)
+      if (liveExps.length > 0) setLiveExperiences(liveExps)
+      if (livePuls.length > 0) setLivePulse(livePuls)
+    }
+    loadData()
+  }, [])
 
   // Apply theme to <html> element
   useEffect(() => {
@@ -47,6 +80,10 @@ export default function App() {
   }, [activePage])
 
   function navigate(page) {
+    if (page === 'ptl-studio') {
+      setActivePage('ptl-studio')
+      return
+    }
     prevPageRef.current = activePage
     setActivePage(page)
   }
@@ -94,13 +131,18 @@ export default function App() {
 
   return (
     <>
-      {/* Progress bar */}
-      <div className="pbar" style={{ width: `${pbarWidth}%` }} />
+      {/* Render Studio OR Public App */}
+      {activePage === 'ptl-studio' ? (
+        <PTLStudio />
+      ) : (
+        <>
+          {/* Progress bar */}
+          <div className="pbar" style={{ width: `${pbarWidth}%` }} />
+          
+          {/* Navbar */}
+          <Navbar {...navProps} navigate={navigate} />
 
-      {/* Navbar */}
-      <Navbar {...navProps} />
-
-      {/* Pages */}
+          {/* Pages */}
       {activePage === 'home' && (
         <Home {...pageProps} />
       )}
@@ -111,16 +153,18 @@ export default function App() {
         <PTLDetail ptl={selectedPTL} openDetail={openDetail} goBack={goBackDetail} totalPTLs={PTLS.length} />
       )}
       {activePage === 'pulse' && (
-        <Pulse {...pageProps} />
+        <Pulse {...pageProps} livePulse={livePulse} />
       )}
       {activePage === 'experiences' && (
-        <Experiences {...pageProps} />
+        <Experiences {...pageProps} liveExperiences={liveExperiences} />
       )}
       {activePage === 'frameworks' && (
         <Frameworks {...pageProps} />
       )}
       {activePage === 'fw-detail' && selectedFW && (
         <FrameworkDetail fw={selectedFW} goBack={goBackFW} doSearch={doSearch} navigate={navigate} />
+      )}
+        </>
       )}
     </>
   )

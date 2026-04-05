@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './Experiences.css'
 import { EXPERIENCES, PAST_SESSIONS } from '../../data/experiences'
+import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
 
 function ExpCard({ exp }) {
   const pct = Math.round((exp.total - exp.seats) / exp.total * 100)
@@ -12,13 +13,25 @@ function ExpCard({ exp }) {
       <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 16, fontWeight: 700, lineHeight: 1.3, marginBottom: 5 }}>{exp.title}</div>
       <div style={{ fontSize: 13, color: 'var(--tx2)', marginBottom: 6 }}>{exp.host}</div>
       <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 10 }}>📅 {exp.date}</div>
-      <div style={{ fontSize: 13, color: 'var(--tx2)', lineHeight: 1.6, marginBottom: 10 }}>{exp.desc}</div>
-      <div style={{ display: 'flex', alignItems: 'center', fontSize: 11, color: 'var(--tx3)' }}>
-        <span>{exp.seats} seats left</span>
-        <div className="seats-bar"><div className="seats-fill" style={{ width: `${pct}%` }} /></div>
-        <span>{exp.total} total</span>
-      </div>
-      <button className="ec-btn">{exp.cta}</button>
+      <div style={{ fontSize: 13, color: 'var(--tx2)', lineHeight: 1.6, marginBottom: 10 }}>{exp.desc || exp.summary}</div>
+      
+      {/* Live dynamic Section rendering */}
+      {exp.content && Array.isArray(exp.content) && exp.content.length > 0 && (
+        <div style={{ marginTop: 24, marginBottom: 20, borderTop: '1px solid var(--b2)', paddingTop: 10 }}>
+          {exp.content.map(s => (
+            <ContentEngine key={s.id || Math.random()} section={s} tc={{ c: 'var(--or)', bg: 'var(--b1)' }} />
+          ))}
+        </div>
+      )}
+
+      {exp.total && (
+        <div style={{ display: 'flex', alignItems: 'center', fontSize: 11, color: 'var(--tx3)' }}>
+          <span>{exp.seats} seats left</span>
+          <div className="seats-bar"><div className="seats-fill" style={{ width: `${pct}%` }} /></div>
+          <span>{exp.total} total</span>
+        </div>
+      )}
+      <button className="ec-btn" style={{marginTop: 15}}>{exp.cta || 'Register Now'}</button>
     </div>
   )
 }
@@ -65,8 +78,9 @@ function ReplayCard({ s }) {
 
 const TABS = ['upcoming', 'past', 'replays', 'resources']
 
-export default function Experiences() {
+export default function Experiences({ liveExperiences = [] }) {
   const [activeTab, setActiveTab] = useState('upcoming')
+  const ALL = [...liveExperiences.map(e => ({...e, mode: 'online'})), ...EXPERIENCES]
 
   return (
     <div className="exp-pg">
@@ -96,7 +110,7 @@ export default function Experiences() {
       {/* Tab content */}
       {activeTab === 'upcoming' && (
         <div className="exp-row-home" style={{ padding: 0 }}>
-          {EXPERIENCES.map((exp, i) => <ExpCard key={i} exp={exp} />)}
+          {ALL.map((exp, i) => <ExpCard key={i} exp={exp} />)}
         </div>
       )}
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './Pulse.css'
 import { PULSE_ALL } from '../../data/pulse'
+import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
 
 const CATS = ['All', 'New PTL Drop', 'Session Announced', 'YouTube Release', 'Community Poll', 'Framework Released', 'Podcast Clip', 'Session Replay', 'Top Insight']
 
@@ -58,7 +59,17 @@ function FeaturedCard({ d, openDetail }) {
           <div className="pf-time">{d.time}</div>
         </div>
         <div className="pf-title">{d.title}</div>
-        <div className="pf-sub">{d.sub}</div>
+        <div className="pf-sub">{d.sub || d.summary}</div>
+        
+        {/* Live dynamic Section rendering */}
+        {d.content && Array.isArray(d.content) && d.content.length > 0 && (
+          <div style={{ marginTop: 24, marginBottom: 20, borderTop: '1px solid var(--b2)', paddingTop: 10 }}>
+            {d.content.map(s => (
+              <ContentEngine key={s.id || Math.random()} section={s} tc={{ c: d.color, bg: 'var(--b1)' }} />
+            ))}
+          </div>
+        )}
+
         <div className="pf-actions">
           <button className="pf-cta">{d.cta} →</button>
           <div className="pf-sep" />
@@ -85,7 +96,17 @@ function PulseCard({ d, openDetail, navigate }) {
         <div className="pf-time">{d.time}</div>
       </div>
       <div className="pf-title">{d.title}</div>
-      <div className="pf-sub">{d.sub}</div>
+      <div className="pf-sub">{d.sub || d.summary}</div>
+
+      {/* Live dynamic Section rendering */}
+      {d.content && Array.isArray(d.content) && d.content.length > 0 && (
+        <div style={{ marginTop: 24, marginBottom: 20, borderTop: '1px solid var(--b2)', paddingTop: 10 }}>
+          {d.content.map(s => (
+            <ContentEngine key={s.id || Math.random()} section={s} tc={{ c: d.color, bg: 'var(--b1)' }} />
+          ))}
+        </div>
+      )}
+
       <div className="pf-actions">
         <button className="pf-cta">{d.cta} →</button>
         <div className="pf-sep" />
@@ -95,10 +116,20 @@ function PulseCard({ d, openDetail, navigate }) {
   )
 }
 
-export default function Pulse({ openDetail, navigate }) {
+export default function Pulse({ openDetail, navigate, livePulse = [] }) {
   const [activeCat, setActiveCat] = useState('All')
 
-  const filtered = activeCat === 'All' ? PULSE_ALL : PULSE_ALL.filter(d => d.cat === activeCat)
+  // Merge live DB pulse updates and map them to match expected format
+  const ALL = [...livePulse.map(p => ({
+    ...p,
+    cat: p.type || 'Community Poll', // default or DB type
+    color: 'var(--bl)',
+    bg: 'var(--bl-d)',
+    cta: 'View',
+    time: 'Just now'
+  })), ...PULSE_ALL]
+
+  const filtered = activeCat === 'All' ? ALL : ALL.filter(d => d.cat === activeCat)
 
   return (
     <div className="pulse-pg">

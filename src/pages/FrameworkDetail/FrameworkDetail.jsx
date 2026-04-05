@@ -1,4 +1,5 @@
 import './FrameworkDetail.css'
+import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
 
 export default function FrameworkDetail({ fw, goBack, doSearch, navigate }) {
   function handlePTLChip(ptlLabel) {
@@ -22,12 +23,22 @@ export default function FrameworkDetail({ fw, goBack, doSearch, navigate }) {
         <div className="fwd-hero-desc">{fw.desc}</div>
       </div>
 
-      {/* Step-by-step */}
-      <div className="fwd-sec">
-        <div className="fwd-sec-t">Step-by-Step</div>
-        <ul>
-          {fw.steps.map((step, i) => <li key={i}>{step}</li>)}
-        </ul>
+      {/* Dynamic Content Sections */}
+      <div className="fwd-dynamic-content" style={{ marginTop: 40, padding: '0 20px' }}>
+        {fw.content && Array.isArray(fw.content) ? (
+          fw.content.map(s => (
+            <ContentEngine key={s.id || Math.random()} section={s} tc={{ c: 'var(--or)', bg: 'var(--or-d)' }} />
+          ))
+        ) : (
+          !!fw.steps && (
+            <div className="fwd-sec" style={{ marginTop: 0, padding: 0 }}>
+              <div className="fwd-sec-t">Step-by-Step</div>
+              <ul>
+                {fw.steps.map((step, i) => <li key={i}>{step}</li>)}
+              </ul>
+            </div>
+          )
+        )}
       </div>
 
       {/* Used in PTLs */}

@@ -13,32 +13,64 @@ nav {
   gap: 8px;
 }
 
-/* Logo — placeholder area, easy to swap with <img> */
+/* Logo — real DheeConnects.jpg asset */
 .n-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
   cursor: pointer;
   flex-shrink: 0;
-  margin-right: 10px;
+  margin-right: 6px;
   background: none;
   border: none;
   padding: 0;
+  transition: opacity 0.18s;
 }
-.n-logo-svg {
-  width: 34px;
-  height: 34px;
+.n-logo:hover { opacity: 0.85; }
+
+/* Wrapper clips the JPG's white edges cleanly */
+.n-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  /* Sized to the vertical logo's natural aspect ratio — ~1:1 square */
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.10);
+  transition: box-shadow 0.2s;
 }
+.n-logo:hover .n-logo-wrap {
+  box-shadow: 0 0 0 1.5px rgba(249,115,22,0.55);
+}
+[data-theme="light"] .n-logo-wrap {
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.09);
+}
+
+.n-logo-img {
+  /* Contain so icon + "DheeConnects" text are both visible */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+/* Add brand name text next to logo */
 .n-logo-txt {
   font-family: 'Syne', sans-serif;
   font-weight: 800;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--tx);
-  letter-spacing: -0.4px;
+  letter-spacing: -0.3px;
   white-space: nowrap;
+  padding-left: 8px;
 }
 .n-logo-txt span { color: var(--or); }
+
+
 
 /* Nav links */
 .n-links {

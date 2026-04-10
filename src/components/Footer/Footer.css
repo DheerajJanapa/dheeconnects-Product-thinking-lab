@@ -1,0 +1,146 @@
+.footer {
+  margin-top: 100px;
+  border-top: 1px solid var(--st);
+  padding: 60px 5vw 40px;
+  background: var(--bg);
+  position: relative;
+  z-index: 10;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-left {
+  flex: 0 0 350px;
+  margin-right: 20px;
+}
+
+.f-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--tx1);
+  margin-bottom: 20px;
+}
+
+.f-logo-icon {
+  color: var(--or);
+  font-size: 24px;
+}
+
+.f-desc {
+  font-size: 15px;
+  color: var(--tx2);
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.footer-links {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 80px;
+}
+
+.f-col h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--tx1);
+  margin-bottom: 24px;
+}
+
+.f-col button, 
+.f-col a {
+  display: block;
+  background: none;
+  border: none;
+  color: var(--tx3);
+  font-size: 14px;
+  padding: 8px 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.f-col button:hover, 
+.f-col a:hover {
+  color: var(--or);
+  transform: translateX(4px);
+}
+
+.f-studio-link {
+  color: var(--tx1) !important;
+  font-weight: 600;
+  opacity: 0.6;
+  border-bottom: 1px dashed transparent !important;
+}
+
+.f-studio-link:hover {
+  color: var(--or) !important;
+  opacity: 1 !important;
+  border-bottom-color: var(--or) !important;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 60px auto 0;
+  padding-top: 30px;
+  border-top: 1px solid var(--st);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--tx3);
+}
+
+.f-b-links {
+  display: flex;
+  gap: 24px;
+}
+
+.f-b-links button {
+  background: none;
+  border: none;
+  color: var(--tx3);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.f-b-links button:hover {
+  color: var(--tx2);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .footer-content {
+    flex-direction: column;
+    gap: 50px;
+  }
+  
+  .footer-links {
+    justify-content: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 500px) {
+  .footer-bottom {
+    flex-direction: column-reverse;
+    gap: 20px;
+    text-align: center;
+  }
+}

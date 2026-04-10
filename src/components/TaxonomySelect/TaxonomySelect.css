@@ -93,3 +93,38 @@
   background: var(--tx3);
   color: var(--bg);
 }
+
+.tax-error-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tax-error {
+  font-size: 11px;
+  color: var(--re);
+  background: var(--re-d);
+  border: 1px solid var(--re-b);
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+.tax-retry {
+  background: none;
+  border: 1px solid var(--re-b);
+  color: var(--re);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+.tax-inline-error {
+  font-size: 11px;
+  color: var(--re);
+  margin-top: 5px;
+}
+.tax-loading {
+  font-size: 13px;
+  color: var(--tx3);
+  padding: 8px 0;
+}

@@ -1,9 +1,13 @@
 import './Home.css'
-import { PTLS } from '../../data/ptls'
-import { FRAMEWORKS } from '../../data/frameworks'
-import { EXPERIENCES } from '../../data/experiences'
-import { PULSE_ALL } from '../../data/pulse'
-
+// Helper: safely get valid items
+function getValid(arr) {
+  if (!Array.isArray(arr)) return []
+  return arr.filter(item => {
+    const isValid = item && (item.title || item.name)
+    if (!isValid && item) console.warn('Skipping malformed data row:', item)
+    return isValid
+  })
+}
 // Helper: difficulty color
 function diffColor(d) {
   return d === 'advanced' ? 'var(--bl)' : d === 'intermediate' ? 'var(--or)' : 'var(--gn)'
@@ -87,7 +91,12 @@ function PulsePrevCard({ item, openDetail, navigate }) {
   )
 }
 
-export default function Home({ navigate, openDetail, openFW }) {
+export default function Home({ navigate, openDetail, openFW, ptls = [], frameworks = [], experiences = [], pulse = [] }) {
+  const safePtls = getValid(ptls)
+  const safeFrameworks = getValid(frameworks)
+  const safeExperiences = getValid(experiences)
+  const safePulse = getValid(pulse)
+
   return (
     <div style={{ position: 'relative', zIndex: 1 }}>
       {/* ── HERO ── */}
@@ -104,17 +113,17 @@ export default function Home({ navigate, openDetail, openFW }) {
         <div className="hero-btns">
           <button className="btn-or" onClick={() => navigate('library')}>Explore Library →</button>
           <button className="btn-ghost" onClick={() => navigate('experiences')}>Join Experience</button>
-          <button className="btn-ghost" onClick={() => openDetail(PTLS[0].id)}>Latest Drop ✦</button>
+          <button className="btn-ghost" onClick={() => safePtls[0]?.id && openDetail(safePtls[0].id)}>Latest Drop ✦</button>
         </div>
       </div>
 
       {/* ── STATS ── */}
       <div className="stats">
-        <div className="si"><div className="si-n">12</div><div className="si-l">PTLs Published</div></div>
-        <div className="si"><div className="si-n">6</div><div className="si-l">Domains Covered</div></div>
-        <div className="si"><div className="si-n">3</div><div className="si-l">Live Sessions</div></div>
-        <div className="si"><div className="si-n">8</div><div className="si-l">Frameworks</div></div>
-        <div className="si"><div className="si-n">9🔥</div><div className="si-l">Week Streak</div></div>
+        <div className="si"><div className="si-n">{safePtls.length}</div><div className="si-l">PTLs Published</div></div>
+        <div className="si"><div className="si-n">Live</div><div className="si-l">Domains Covered</div></div>
+        <div className="si"><div className="si-n">{safeExperiences.length}</div><div className="si-l">Live Sessions</div></div>
+        <div className="si"><div className="si-n">{safeFrameworks.length}</div><div className="si-l">Frameworks</div></div>
+        <div className="si"><div className="si-n">Active</div><div className="si-l">Week Streak</div></div>
       </div>
 
       {/* ── PULSE PREVIEW ── */}
@@ -127,7 +136,7 @@ export default function Home({ navigate, openDetail, openFW }) {
       </div>
       <div className="nr-wrap">
         <div className="nr-scroll">
-          {PULSE_ALL.slice(0, 4).map(item => (
+          {safePulse.slice(0, 4).map(item => (
             <PulsePrevCard key={item.id} item={item} openDetail={openDetail} navigate={navigate} />
           ))}
         </div>
@@ -143,7 +152,7 @@ export default function Home({ navigate, openDetail, openFW }) {
       </div>
       <div className="nr-wrap">
         <div className="nr-scroll">
-          {PTLS.slice(0, 6).map(ptl => (
+          {safePtls.slice(0, 5).map(ptl => (
             <NRCard key={ptl.id} ptl={ptl} openDetail={openDetail} />
           ))}
         </div>
@@ -158,7 +167,7 @@ export default function Home({ navigate, openDetail, openFW }) {
         <button className="sh-link" onClick={() => navigate('experiences')}>See all →</button>
       </div>
       <div className="exp-row-home">
-        {EXPERIENCES.slice(0, 2).map((exp, i) => (
+        {safeExperiences.slice(0, 2).map((exp, i) => (
           <ExpCard key={i} exp={exp} />
         ))}
       </div>
@@ -172,7 +181,7 @@ export default function Home({ navigate, openDetail, openFW }) {
         <button className="sh-link" onClick={() => navigate('frameworks')}>Explore all →</button>
       </div>
       <div className="fw-row">
-        {FRAMEWORKS.slice(0, 4).map(f => (
+        {safeFrameworks.slice(0, 4).map(f => (
           <div key={f.id} className="fw-card" onClick={() => openFW(f.id)}>
             <div style={{ fontSize: 28, marginBottom: 10 }}>{f.icon}</div>
             <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 15, fontWeight: 700, marginBottom: 5 }}>{f.title}</div>

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { PTLS } from '../../data/ptls'
+import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
 
 // Section type→color map
 const TYPE_COLORS = {
@@ -54,8 +54,8 @@ export default function PTLDetail({ ptl, openDetail, goBack, totalPTLs }) {
         <div className="dtl-body">
           {/* Jump chips */}
           <div className="j-chips">
-            {ptl.sections.map(s => (
-              <div key={s.id} className="j-chip" onClick={() => jumpTo(s.id)}>{s.label}</div>
+            {ptl.sections && Array.isArray(ptl.sections) && ptl.sections.map(s => (
+              s.label && <div key={s.id} className="j-chip" onClick={() => jumpTo(s.id)}>{s.label}</div>
             ))}
           </div>
 
@@ -82,8 +82,8 @@ export default function PTLDetail({ ptl, openDetail, goBack, totalPTLs }) {
         {/* TOC Sidebar */}
         <div className="dtl-sb">
           <div className="toc-lbl">In This PTL</div>
-          {ptl.sections.map(s => (
-            <button key={s.id} className="toc-i" onClick={() => jumpTo(s.id)}>
+          {ptl.sections && Array.isArray(ptl.sections) && ptl.sections.map(s => (
+            s.label && <button key={s.id} className="toc-i" onClick={() => jumpTo(s.id)}>
               {s.label}
             </button>
           ))}

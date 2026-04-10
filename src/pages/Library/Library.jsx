@@ -1,7 +1,15 @@
 import { useState, useEffect } from 'react'
 import './Library.css'
-import { PTLS } from '../../data/ptls'
 
+// Helper: safely get valid items
+function getValid(arr) {
+  if (!Array.isArray(arr)) return []
+  return arr.filter(item => {
+    const isValid = item && item.title
+    if (!isValid && item) console.warn('Skipping malformed Library row:', item)
+    return isValid
+  })
+}
 const TYPE_COLORS = {
   'growth-strategy': { c: 'var(--or)', bg: 'var(--or-d)', label: 'Growth Strategy' },
   'system-pm':       { c: 'var(--bl)', bg: 'var(--bl-d)', label: 'System PM' },
@@ -86,7 +94,8 @@ const DIFF_FILTERS = [
   { val: 'advanced',     label: 'Advanced',     color: 'var(--bl)' },
 ]
 
-export default function Library({ openDetail, searchQ: externalSearch }) {
+export default function Library({ openDetail, searchQ: externalSearch, ptls = [] }) {
+  const safePtls = getValid(ptls)
   const [filters, setFilters] = useState({ domain: 'all', lens: 'all', type: 'all', diff: 'all' })
   const [libTab, setLibTab]   = useState('latest')
   const [sortMode, setSortMode] = useState('default')
@@ -104,19 +113,19 @@ export default function Library({ openDetail, searchQ: externalSearch }) {
   }
 
   function getFiltered() {
-    let list = [...PTLS]
-    if (filters.domain !== 'all') list = list.filter(p => p.domain === filters.domain)
-    if (filters.lens   !== 'all') list = list.filter(p => p.lens   === filters.lens)
-    if (filters.type   !== 'all') list = list.filter(p => p.type   === filters.type)
-    if (filters.diff   !== 'all') list = list.filter(p => p.diff   === filters.diff)
+    let list = [...safePtls]
+    if (filters.domain !== 'all') list = list.filter(p => p.domain === filters.domain || p.dL === filters.domain)
+    if (filters.lens   !== 'all') list = list.filter(p => p.lens === filters.lens || p.lL === filters.lens)
+    if (filters.type   !== 'all') list = list.filter(p => p.type === filters.type)
+    if (filters.diff   !== 'all') list = list.filter(p => p.diff === filters.diff)
     if (libTab === 'featured') list = list.filter(p => p.badge === 'featured')
     if (libTab === 'trending') list = list.filter(p => p.badge === 'popular' || p.badge === 'new')
     if (searchVal) {
       const q = searchVal.toLowerCase()
       list = list.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        p.insight.toLowerCase().includes(q) ||
-        p.dL.toLowerCase().includes(q)
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.insight || '').toLowerCase().includes(q) ||
+        (p.dL || '').toLowerCase().includes(q)
       )
     }
     const order = ['beginner', 'intermediate', 'advanced']

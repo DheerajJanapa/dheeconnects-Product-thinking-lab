@@ -1,25 +1,42 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import TaxonomySelect from '../../../components/TaxonomySelect/TaxonomySelect'
 import SectionBuilder from '../../../components/SectionBuilder/SectionBuilder'
 import { ContentAPI, StorageAPI } from '../../../services/api'
 
-export default function PTLForm() {
-  const [formData, setFormData] = useState({
-    title: '',
-    summary: '',
-    domain_id: '',
-    lens_id: '',
-    type_id: '',
-    difficulty: 'Beginner',
-    read_time: '',
-    status: 'published'
-  })
-  
+const EMPTY_FORM = {
+  title: '', summary: '', domain_id: '', lens_id: '', type_id: '',
+  difficulty: 'Beginner', read_time: '', status: 'published'
+}
+
+export default function PTLForm({ editingItem, onSuccess, showToast }) {
+  const isEdit = Boolean(editingItem)
+  const [formData, setFormData] = useState(EMPTY_FORM)
   const [sections, setSections] = useState([])
-  const [file, setFile] = useState(null)
-  const [uploading, setUploading] = useState(false)
-  const [msg, setMsg] = useState({ type: '', text: '' })
+  const [file, setFile]         = useState(null)
+  const [busy, setBusy]         = useState(false)
   const fileInputRef = useRef(null)
+
+  // Pre-fill form when editingItem changes
+  useEffect(() => {
+    if (editingItem) {
+      setFormData({
+        title:      editingItem.title      || '',
+        summary:    editingItem.summary    || '',
+        domain_id:  editingItem.domain_id  || editingItem.domain?.id || '',
+        lens_id:    editingItem.lens_id    || editingItem.lens?.id   || '',
+        type_id:    editingItem.type_id    || editingItem.type?.id   || '',
+        difficulty: editingItem.difficulty || 'Beginner',
+        read_time:  editingItem.read_time  || '',
+        status:     editingItem.status     || 'published',
+      })
+      setSections(Array.isArray(editingItem.content) ? editingItem.content : [])
+      setFile(null)
+    } else {
+      setFormData(EMPTY_FORM)
+      setSections([])
+      setFile(null)
+    }
+  }, [editingItem])
 
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -29,65 +46,69 @@ export default function PTLForm() {
     e.preventDefault()
     const droppedFile = e.dataTransfer?.files[0] || e.target.files[0]
     if (!droppedFile) return
-    
-    // Check type
     const ext = droppedFile.name.split('.').pop().toLowerCase()
     if (!['pdf', 'ppt', 'pptx'].includes(ext)) {
-      setMsg({ type: 'error', text: 'Only PDF, PPT, or PPTX allowed.' })
+      showToast('Only PDF, PPT, or PPTX allowed.', 'error')
       return
     }
     setFile(droppedFile)
-    setMsg({ type: '', text: '' })
   }
 
-  const handlePublish = async () => {
-    if (!formData.title || !formData.domain_id || !formData.lens_id || !formData.type_id) {
-      setMsg({ type: 'error', text: 'Please fill all required taxonomy & title fields.' })
+  const handleSubmit = async () => {
+    if (!formData.title.trim()) {
+      showToast('Title is required.', 'error')
       return
     }
-    
-    setUploading(true)
-    setMsg({ type: '', text: 'Uploading resource and saving...' })
-    
+    if (!formData.domain_id || !formData.lens_id || !formData.type_id) {
+      showToast('Domain, Lens, and PTL Type are required.', 'error')
+      return
+    }
+
+    setBusy(true)
     try {
-      let resource_url = null
-      let resource_type = null
-      
+      let resource_url  = isEdit ? (editingItem.resource_url || null) : null
+      let resource_type = isEdit ? (editingItem.resource_type || null) : null
+
       if (file) {
-        resource_url = await StorageAPI.uploadResource(file)
+        resource_url  = await StorageAPI.uploadResource(file)
         resource_type = file.name.split('.').pop().toLowerCase()
       }
 
-      await ContentAPI.createPTL({
+      const payload = {
         ...formData,
         content: sections,
         resource_url,
         resource_type,
         published_at: formData.status === 'published' ? new Date().toISOString() : null,
-      })
-      
-      setMsg({ type: 'success', text: 'PTL Published successfully!' })
-      // Reset form
-      setFormData({
-        title: '', summary: '', domain_id: '', lens_id: '', type_id: '',
-        difficulty: 'Beginner', read_time: '', status: 'published'
-      })
-      setSections([])
-      setFile(null)
+      }
+
+      if (isEdit) {
+        await ContentAPI.updatePTL(editingItem.id, payload)
+        showToast('PTL updated successfully!', 'success')
+      } else {
+        await ContentAPI.createPTL(payload)
+        showToast('PTL published successfully!', 'success')
+      }
+
+      if (!isEdit) {
+        setFormData(EMPTY_FORM)
+        setSections([])
+        setFile(null)
+      }
+      onSuccess?.()
     } catch (e) {
-      console.error(e)
-      setMsg({ type: 'error', text: 'Failed to publish. Check console.' })
+      showToast(`Failed: ${e.message}`, 'error')
     } finally {
-      setUploading(false)
+      setBusy(false)
     }
   }
 
   return (
     <div className="ps-form">
-      <h2 className="ps-f-title">Publish PTL Breakdown</h2>
-      
+      <h2 className="ps-f-title">{isEdit ? `Editing: ${editingItem.title}` : 'Publish PTL Breakdown'}</h2>
+
       <div className="ps-field">
-        <label>Title</label>
+        <label>Title *</label>
         <input name="title" className="ps-input" value={formData.title} onChange={handleChange} placeholder="e.g. The Shorts Trap" autoFocus />
       </div>
 
@@ -98,13 +119,13 @@ export default function PTLForm() {
 
       <div className="ps-row">
         <div className="ps-field">
-          <TaxonomySelect type="domain" label="Domain" value={formData.domain_id} onChange={val => setFormData(p => ({...p, domain_id: val}))} />
+          <TaxonomySelect type="domain" label="Domain *" value={formData.domain_id} onChange={val => setFormData(p => ({ ...p, domain_id: val }))} />
         </div>
         <div className="ps-field">
-          <TaxonomySelect type="lens" label="Lens" value={formData.lens_id} onChange={val => setFormData(p => ({...p, lens_id: val}))} />
+          <TaxonomySelect type="lens" label="Lens *" value={formData.lens_id} onChange={val => setFormData(p => ({ ...p, lens_id: val }))} />
         </div>
         <div className="ps-field">
-          <TaxonomySelect type="type" label="PTL Type" value={formData.type_id} onChange={val => setFormData(p => ({...p, type_id: val}))} />
+          <TaxonomySelect type="type" label="PTL Type *" value={formData.type_id} onChange={val => setFormData(p => ({ ...p, type_id: val }))} />
         </div>
       </div>
 
@@ -125,23 +146,11 @@ export default function PTLForm() {
 
       <div className="ps-field" style={{ marginTop: 30 }}>
         <label>Resource Upload (Optional)</label>
-        <input 
-          type="file" 
-          ref={fileInputRef} 
-          style={{ display: 'none' }} 
-          accept=".pdf,.ppt,.pptx"
-          onChange={handleFileDrop} 
-        />
-        
+        <input type="file" ref={fileInputRef} style={{ display: 'none' }} accept=".pdf,.ppt,.pptx" onChange={handleFileDrop} />
         {!file ? (
-          <div 
-            className="ps-uploader" 
-            onDragOver={e => e.preventDefault()}
-            onDrop={handleFileDrop}
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <div className="ps-uploader" onDragOver={e => e.preventDefault()} onDrop={handleFileDrop} onClick={() => fileInputRef.current?.click()}>
             <div className="ps-u-icon">📄</div>
-            <div className="ps-u-text">Click to browse or drag a file here</div>
+            <div className="ps-u-text">{isEdit && editingItem.resource_url ? `Replace current file — or leave empty to keep` : 'Click to browse or drag a file here'}</div>
             <div className="ps-u-sub">PDF, PPT, or PPTX up to 10MB</div>
           </div>
         ) : (
@@ -155,15 +164,19 @@ export default function PTLForm() {
       <SectionBuilder sections={sections} setSections={setSections} />
 
       <div className="ps-actions">
-        <div className={`ps-msg ${msg.type}`}>{msg.text}</div>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <select name="status" className="ps-input" value={formData.status} onChange={handleChange} style={{ width: 140 }}>
             <option value="published">Publish Now</option>
             <option value="draft">Save Draft</option>
           </select>
-          <button className="btn-publish" onClick={handlePublish} disabled={uploading}>
-            {uploading ? 'Publishing...' : 'Publish'}
+          <button className="btn-publish" onClick={handleSubmit} disabled={busy}>
+            {busy ? (isEdit ? 'Updating...' : 'Publishing...') : (isEdit ? 'Update PTL' : 'Publish')}
           </button>
+          {isEdit && (
+            <button className="btn-cancel-edit" onClick={() => onSuccess?.()}>
+              Cancel Edit
+            </button>
+          )}
         </div>
       </div>
     </div>

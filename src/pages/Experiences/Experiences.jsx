@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import './Experiences.css'
-import { EXPERIENCES, PAST_SESSIONS } from '../../data/experiences'
 import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
+
+// Helper: safely get valid items
+function getValid(arr) {
+  if (!Array.isArray(arr)) return []
+  return arr.filter(item => {
+    const isValid = item && item.title
+    if (!isValid && item) console.warn('Skipping malformed Experience row:', item)
+    return isValid
+  })
+}
 
 function ExpCard({ exp }) {
   const pct = Math.round((exp.total - exp.seats) / exp.total * 100)
@@ -80,7 +89,7 @@ const TABS = ['upcoming', 'past', 'replays', 'resources']
 
 export default function Experiences({ liveExperiences = [] }) {
   const [activeTab, setActiveTab] = useState('upcoming')
-  const ALL = [...liveExperiences.map(e => ({...e, mode: 'online'})), ...EXPERIENCES]
+  const ALL = getValid(liveExperiences).map(e => ({...e, mode: e.mode || 'online'}))
 
   return (
     <div className="exp-pg">
@@ -110,19 +119,19 @@ export default function Experiences({ liveExperiences = [] }) {
       {/* Tab content */}
       {activeTab === 'upcoming' && (
         <div className="exp-row-home" style={{ padding: 0 }}>
-          {ALL.map((exp, i) => <ExpCard key={i} exp={exp} />)}
+          {ALL.length > 0 ? ALL.map((exp, i) => <ExpCard key={i} exp={exp} />) : <div className="resources-text">No upcoming sessions.</div>}
         </div>
       )}
 
       {activeTab === 'past' && (
         <div className="past-grid">
-          {PAST_SESSIONS.map((s, i) => <PastCard key={i} s={s} />)}
+          <div className="resources-text">No past sessions available yet.</div>
         </div>
       )}
 
       {activeTab === 'replays' && (
         <div className="past-grid">
-          {PAST_SESSIONS.filter(s => s.replay).map((s, i) => <ReplayCard key={i} s={s} />)}
+          <div className="resources-text">No replays currently recorded.</div>
         </div>
       )}
 

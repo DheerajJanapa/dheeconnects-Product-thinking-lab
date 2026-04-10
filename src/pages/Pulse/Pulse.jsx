@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import './Pulse.css'
-import { PULSE_ALL } from '../../data/pulse'
 import ContentEngine from '../../components/ContentRenderer/ContentRenderer'
+
+// Helper: safely get valid items
+function getValid(arr) {
+  if (!Array.isArray(arr)) return []
+  return arr.filter(item => {
+    const isValid = item && item.title
+    if (!isValid && item) console.warn('Skipping malformed Pulse row:', item)
+    return isValid
+  })
+}
 
 const CATS = ['All', 'New PTL Drop', 'Session Announced', 'YouTube Release', 'Community Poll', 'Framework Released', 'Podcast Clip', 'Session Replay', 'Top Insight']
 
@@ -120,14 +129,15 @@ export default function Pulse({ openDetail, navigate, livePulse = [] }) {
   const [activeCat, setActiveCat] = useState('All')
 
   // Merge live DB pulse updates and map them to match expected format
-  const ALL = [...livePulse.map(p => ({
+  const safePulse = getValid(livePulse)
+  const ALL = safePulse.map(p => ({
     ...p,
     cat: p.type || 'Community Poll', // default or DB type
     color: 'var(--bl)',
     bg: 'var(--bl-d)',
     cta: 'View',
     time: 'Just now'
-  })), ...PULSE_ALL]
+  }))
 
   const filtered = activeCat === 'All' ? ALL : ALL.filter(d => d.cat === activeCat)
 

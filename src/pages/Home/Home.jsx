@@ -25,23 +25,30 @@ const TYPE_COLORS = {
 // Netflix-style horizontal card
 function NRCard({ ptl, openDetail }) {
   const tc = TYPE_COLORS[ptl.type] || TYPE_COLORS['breakdown']
+  const formattedNum = ptl.ptl_number ? String(ptl.ptl_number).padStart(2, '0') : (ptl.num ? String(ptl.num).padStart(2, '0') : '')
+  const displayNum = formattedNum ? `PTL${formattedNum}` : ''
+
   return (
     <div className="nr-card" onClick={() => openDetail(ptl.id)}>
       <div className="nrc-thumb" style={{ background: `linear-gradient(140deg,${tc.bg},var(--bg2))` }}>
-        <span style={{ opacity: 0.22, fontFamily: "'Syne',sans-serif", fontSize: 44 }}>{ptl.icon}</span>
-        {ptl.badge && <div className={`card-badge b-${ptl.badge}`}>{ptl.badge}</div>}
+        {ptl.cover_image ? (
+          <img src={ptl.cover_image} alt="" className="ptlc-cover-img" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
+        ) : (
+          <span style={{ opacity: 0.22, fontFamily: "'Syne',sans-serif", fontSize: 44, position: 'relative', zIndex: 1 }}>{ptl.icon}</span>
+        )}
+        {ptl.badge && <div className={`card-badge b-${ptl.badge}`} style={{ zIndex: 2 }}>{ptl.badge}</div>}
       </div>
       <div className="nrc-body">
-        <div className="nrc-n">{ptl.dL.toUpperCase()} · PTL {ptl.num}</div>
+        <div className="nrc-n">{ptl.dL.toUpperCase()} {displayNum && `· ${displayNum}`}</div>
         <div className="nrc-title">{ptl.title}</div>
-        <div className="nrc-insight">{ptl.insight}</div>
+        <div className="nrc-insight">{ptl.summary || ptl.insight}</div>
         <div className="nrc-chips">
           <span className="chip ch-or">{ptl.lL}</span>
-          <span className="chip ch-bl">{ptl.tL}</span>
+          <span className="chip ch-bl">{ptl.tL || ptl.type}</span>
         </div>
         <div className="nrc-meta">
-          <span>{ptl.date}</span>
-          <span style={{ color: diffColor(ptl.diff), fontWeight: 600 }}>{ptl.diff}</span>
+          <span>{ptl.published_at ? new Date(ptl.published_at).toLocaleDateString() : ptl.date}</span>
+          <span style={{ color: diffColor(ptl.diff || ptl.difficulty), fontWeight: 600 }}>{ptl.diff || ptl.difficulty}</span>
         </div>
       </div>
     </div>

@@ -21,6 +21,9 @@ export default function PTLDetail({ ptl, openDetail, goBack, totalPTLs }) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  const formattedNum = ptl.ptl_number ? String(ptl.ptl_number).padStart(2, '0') : (ptl.num ? String(ptl.num).padStart(2, '0') : '')
+  const displayNum = formattedNum ? `PTL${formattedNum}` : ''
+
   return (
     <div className="dtl-wrap">
       {/* Back button */}
@@ -28,16 +31,18 @@ export default function PTLDetail({ ptl, openDetail, goBack, totalPTLs }) {
 
       {/* Hero card */}
       <div className="dtl-hero">
-        <div className="dh-thumb" style={{ background: `linear-gradient(140deg,${tc.bg},var(--bg2))` }}>
-          {ptl.icon}
+        <div className="dh-thumb" style={{ background: `linear-gradient(140deg,${tc.bg},var(--bg2))`, position: 'relative', overflow: 'hidden' }}>
+          {ptl.cover_image ? (
+            <img src={ptl.cover_image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
+          ) : ptl.icon}
         </div>
         <div className="dh-type-strip" style={{ background: tc.bg, color: tc.c }}>
           {tc.label.toUpperCase()} &nbsp;·&nbsp; {ptl.lL.toUpperCase()} LENS &nbsp;·&nbsp; {ptl.dL.toUpperCase()}
         </div>
         <div className="dh-body">
-          <div className="dh-n">PTL {ptl.num} &nbsp;·&nbsp; {ptl.date} &nbsp;·&nbsp; {ptl.rt} read</div>
+          <div className="dh-n">{displayNum ? `${displayNum} · ` : ''}{ptl.published_at ? new Date(ptl.published_at).toLocaleDateString() : ptl.date} &nbsp;·&nbsp; {ptl.read_time || ptl.rt} read</div>
           <div className="dh-title">{ptl.title}</div>
-          <div className="dh-prob">{ptl.problem}</div>
+          <div className="dh-prob">{ptl.summary || ptl.problem}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <span className="chip ch-or">{ptl.lL}</span>
             <span className="chip ch-bl">{ptl.dL}</span>
@@ -90,12 +95,18 @@ export default function PTLDetail({ ptl, openDetail, goBack, totalPTLs }) {
           <div className="toc-div" />
           
           {ptl.resource_url && (
-            <a href={ptl.resource_url} target="_blank" rel="noopener noreferrer" className="sb-act" style={{ background: 'var(--or-d)', color: 'var(--or)', fontWeight: 'bold' }}>
-              {ptl.resource_type === 'pdf' ? '📄 View Resource' : '📊 View Slides'}
+            <a href={ptl.resource_url} target="_blank" rel="noopener noreferrer" className="cta-premium-resource">
+              📄 View Resource
             </a>
           )}
           
-          <button className="sb-act">↗ Share on LinkedIn</button>
+          {ptl.linkedin_post_url && (
+            <a href={ptl.linkedin_post_url} target="_blank" rel="noopener noreferrer" className="sb-act" style={{ background: 'var(--b1)', textAlign: 'center' }}>
+              ↗ View LinkedIn Post
+            </a>
+          )}
+          
+          <button className="sb-act">↗ Share externally</button>
           <button className="sb-act">⊕ Save to Collection</button>
           <div className="toc-div" />
           <div style={{ fontSize: 10, color: 'var(--tx3)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 7, fontWeight: 700 }}>PTL Type</div>

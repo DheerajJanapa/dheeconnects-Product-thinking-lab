@@ -10,6 +10,11 @@ function getValid(arr) {
     return isValid
   })
 }
+
+function slugify(str) {
+  return (str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+}
+
 const TYPE_COLORS = {
   'growth-strategy': { c: 'var(--or)', bg: 'var(--or-d)', label: 'Growth Strategy' },
   'system-pm':       { c: 'var(--bl)', bg: 'var(--bl-d)', label: 'System PM' },
@@ -25,18 +30,25 @@ function diffColor(d) {
 // PTL Card
 function PTLCard({ ptl, openDetail }) {
   const tc = TYPE_COLORS[ptl.type] || TYPE_COLORS['breakdown']
+  const formattedNum = ptl.ptl_number ? String(ptl.ptl_number).padStart(2, '0') : (ptl.num ? String(ptl.num).padStart(2, '0') : '')
+  const displayNum = formattedNum ? `PTL${formattedNum}` : ''
+
   return (
     <div className="ptl-card" onClick={() => openDetail(ptl.id)}>
       <div className="ptlc-thumb" style={{ background: `linear-gradient(140deg,${tc.bg},var(--bg2))` }}>
-        <span style={{ opacity: 0.2, fontSize: 42, fontFamily: "'Syne',sans-serif" }}>{ptl.icon}</span>
-        <div className="ptlc-num">PTL {ptl.num}</div>
-        {ptl.badge && <div className={`card-badge b-${ptl.badge}`}>{ptl.badge}</div>}
+        {ptl.cover_image ? (
+          <img src={ptl.cover_image} alt="" className="ptlc-cover-img" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
+        ) : (
+          <span style={{ opacity: 0.2, fontSize: 42, fontFamily: "'Syne',sans-serif", position: 'relative', zIndex: 1 }}>{ptl.icon}</span>
+        )}
+        {displayNum && <div className="ptlc-num" style={{ zIndex: 2 }}>{displayNum}</div>}
+        {ptl.badge && <div className={`card-badge b-${ptl.badge}`} style={{ zIndex: 2 }}>{ptl.badge}</div>}
       </div>
       <div className="ptlc-body">
         <div className="ptlc-n">{ptl.dL.toUpperCase()}</div>
         <div className="ptlc-title">{ptl.title}</div>
         <div className="ptlc-type-banner" style={{ background: tc.bg, color: tc.c }}>{tc.label}</div>
-        <div className="ptlc-insight">{ptl.insight}</div>
+        <div className="ptlc-insight">{ptl.summary || ptl.insight}</div>
         <div className="ptlc-chips">
           <span className="chip ch-or">{ptl.lL}</span>
           <span className="chip ch-bl">{ptl.rt}</span>
@@ -114,18 +126,19 @@ export default function Library({ openDetail, searchQ: externalSearch, ptls = []
 
   function getFiltered() {
     let list = [...safePtls]
-    if (filters.domain !== 'all') list = list.filter(p => p.domain === filters.domain || p.dL === filters.domain)
-    if (filters.lens   !== 'all') list = list.filter(p => p.lens === filters.lens || p.lL === filters.lens)
-    if (filters.type   !== 'all') list = list.filter(p => p.type === filters.type)
-    if (filters.diff   !== 'all') list = list.filter(p => p.diff === filters.diff)
+    if (filters.domain !== 'all') list = list.filter(p => slugify(p.dL) === filters.domain)
+    if (filters.lens   !== 'all') list = list.filter(p => slugify(p.lL) === filters.lens)
+    if (filters.type   !== 'all') list = list.filter(p => slugify(p.type) === filters.type || slugify(p.type?.name) === filters.type)
+    if (filters.diff   !== 'all') list = list.filter(p => slugify(p.diff) === filters.diff || (p.difficulty && slugify(p.difficulty) === filters.diff))
     if (libTab === 'featured') list = list.filter(p => p.badge === 'featured')
     if (libTab === 'trending') list = list.filter(p => p.badge === 'popular' || p.badge === 'new')
     if (searchVal) {
       const q = searchVal.toLowerCase()
       list = list.filter(p =>
         (p.title || '').toLowerCase().includes(q) ||
-        (p.insight || '').toLowerCase().includes(q) ||
-        (p.dL || '').toLowerCase().includes(q)
+        (p.summary || p.insight || '').toLowerCase().includes(q) ||
+        (p.dL || '').toLowerCase().includes(q) ||
+        (p.lL || '').toLowerCase().includes(q)
       )
     }
     const order = ['beginner', 'intermediate', 'advanced']

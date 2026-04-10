@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import TaxonomySelect from '../../../components/TaxonomySelect/TaxonomySelect'
 import SectionBuilder from '../../../components/SectionBuilder/SectionBuilder'
+import ImageCropper from '../../../components/ImageCropper/ImageCropper'
 import { ContentAPI, StorageAPI } from '../../../services/api'
 
 const EMPTY_FORM = {
   title: '', summary: '', domain_id: '', lens_id: '', type_id: '',
-  difficulty: 'Beginner', read_time: '', status: 'published'
+  difficulty: 'Beginner', read_time: '', status: 'published',
+  ptl_number: '', cover_image: '', linkedin_post_url: ''
 }
 
 export default function PTLForm({ editingItem, onSuccess, showToast }) {
@@ -14,7 +16,9 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
   const [sections, setSections] = useState([])
   const [file, setFile]         = useState(null)
   const [busy, setBusy]         = useState(false)
+  const [cropImageSrc, setCropImageSrc] = useState(null)
   const fileInputRef = useRef(null)
+  const coverInputRef = useRef(null)
 
   // Pre-fill form when editingItem changes
   useEffect(() => {
@@ -28,6 +32,9 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
         difficulty: editingItem.difficulty || 'Beginner',
         read_time:  editingItem.read_time  || '',
         status:     editingItem.status     || 'published',
+        ptl_number: editingItem.ptl_number || '',
+        cover_image: editingItem.cover_image || '',
+        linkedin_post_url: editingItem.linkedin_post_url || '',
       })
       setSections(Array.isArray(editingItem.content) ? editingItem.content : [])
       setFile(null)
@@ -54,6 +61,32 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
     setFile(droppedFile)
   }
 
+  const handleCoverDrop = (e) => {
+    e.preventDefault()
+    const droppedFile = e.dataTransfer?.files[0] || e.target.files[0]
+    if (!droppedFile) return
+    const url = URL.createObjectURL(droppedFile)
+    setCropImageSrc(url)
+    if (coverInputRef.current) coverInputRef.current.value = ''
+  }
+
+  const handleCropDone = async (blob) => {
+    setCropImageSrc(null)
+    setBusy(true)
+    try {
+      const ext = blob.type.split('/')[1] || 'jpeg'
+      const file = new File([blob], `cover_${Date.now()}.${ext}`, { type: blob.type })
+      const url = await StorageAPI.uploadResource(file)
+      setFormData(prev => ({ ...prev, cover_image: url }))
+      showToast('Cover image cropped & uploaded!', 'success')
+    } catch (e) {
+      console.error(e)
+      showToast('Failed to upload cropped cover.', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleSubmit = async () => {
     if (!formData.title.trim()) {
       showToast('Title is required.', 'error')
@@ -76,6 +109,7 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
 
       const payload = {
         ...formData,
+        ptl_number: formData.ptl_number ? parseInt(formData.ptl_number, 10) : null,
         content: sections,
         resource_url,
         resource_type,
@@ -142,6 +176,36 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
           <label>Read Time</label>
           <input name="read_time" className="ps-input" value={formData.read_time} onChange={handleChange} placeholder="e.g. 8 min" />
         </div>
+        <div className="ps-field">
+          <label>PTL Number</label>
+          <input type="number" name="ptl_number" className="ps-input" value={formData.ptl_number} onChange={handleChange} placeholder="e.g. 1" />
+        </div>
+      </div>
+
+      <div className="ps-field" style={{ marginTop: 15 }}>
+        <label>Cover Image (Auto-crops to PTL Card ratio)</label>
+        <input type="file" ref={coverInputRef} style={{ display: 'none' }} accept="image/*" onChange={handleCoverDrop} />
+        
+        {formData.cover_image ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--b1)', padding: 8, borderRadius: 10 }}>
+            <img src={formData.cover_image} alt="Preview" style={{ width: 100, height: 40, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--b2)' }} />
+            <input type="text" name="cover_image" className="ps-input" value={formData.cover_image} onChange={handleChange} style={{ flex: 1 }} />
+            <button className="ps-u-clear" style={{ position: 'static' }} onClick={() => setFormData(p => ({...p, cover_image: ''}))}>✕</button>
+          </div>
+        ) : (
+          <div className="ps-uploader" onDragOver={e => e.preventDefault()} onDrop={handleCoverDrop} onClick={() => coverInputRef.current?.click()}>
+            <div className="ps-u-icon">🖼️</div>
+            <div className="ps-u-text">Click to browse or drag a Cover Image here</div>
+            <div className="ps-u-sub">Crops strictly to 2.7:1 visual format</div>
+          </div>
+        )}
+      </div>
+
+      <div className="ps-row" style={{ marginTop: 15 }}>
+        <div className="ps-field">
+          <label>LinkedIn Post URL (Optional)</label>
+          <input type="text" name="linkedin_post_url" className="ps-input" value={formData.linkedin_post_url} onChange={handleChange} placeholder="https://linkedin.com/..." />
+        </div>
       </div>
 
       <div className="ps-field" style={{ marginTop: 30 }}>
@@ -179,6 +243,14 @@ export default function PTLForm({ editingItem, onSuccess, showToast }) {
           )}
         </div>
       </div>
+
+      {cropImageSrc && (
+        <ImageCropper
+          image={cropImageSrc}
+          onCropDone={handleCropDone}
+          onCancel={() => setCropImageSrc(null)}
+        />
+      )}
     </div>
   )
 }

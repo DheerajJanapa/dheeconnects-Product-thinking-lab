@@ -418,6 +418,57 @@ body::before {
   transition: width 0.08s;
 }
 
+/* ── PREMIUM RESOURCE CTA ── */
+.cta-premium-resource {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--or), #fbbf24);
+  color: #000;
+  font-weight: 800;
+  font-size: 14px;
+  font-family: 'Syne', sans-serif;
+  letter-spacing: -0.3px;
+  padding: 14px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-decoration: none;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-premium-resource::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: skewX(-20deg);
+  transition: all 0.4s ease;
+}
+
+.cta-premium-resource:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  color: #000;
+}
+
+.cta-premium-resource:hover::before {
+  left: 150%;
+}
+
+.cta-premium-resource:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
   .dtl-layout { flex-direction: column; }
